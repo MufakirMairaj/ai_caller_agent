@@ -1,0 +1,14 @@
+# Local development only (production runs on AWS Lambda, see infra/ and `make deploy`).
+#   docker compose up --build   -> phone server on http://localhost:8000 (/health, /docs)
+# Twilio can't reach localhost: use the Lambda URL for real calls, or `python main.py --text` to try the agent.
+services:
+  app:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data      # products.xlsx, orders.xlsx, knowledge base documents + index
+      - ./logs:/app/logs      # call transcripts
+      - ./eval:/app/eval      # evaluation inputs and results
+    restart: unless-stopped

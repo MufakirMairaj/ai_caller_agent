@@ -1,0 +1,13 @@
+.venv
+.env
+models
+logs
+data
+eval/results
+__pycache__
+.pytest_cache
+infra
+.github
+.terraform
+tfplan
+.last_image_tag

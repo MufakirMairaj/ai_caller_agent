@@ -1,0 +1,14 @@
+# Sara reads this file to answer questions about your store.
+# Fill in what is true for your store, one "Topic: answer" per line.
+# Anything left blank is skipped, and Sara offers a callback for it instead of guessing.
+# Restart the app after editing.
+
+Address: Shop 12, Main Market, Block 5
+Opening hours: Mon–Sat 10am–9pm, Sunday closed
+Delivery areas: Within city limits only
+Delivery charges: Rs 200, free on orders above Rs 3,000
+Delivery time: Same day if ordered before 4pm, otherwise next day
+Minimum order: Rs 500
+Payment methods: Cash on delivery, bank transfer, JazzCash, Easypaisa
+Returns and refunds: Unopened items within 7 days with receipt, refund to original payment method
+Bulk or wholesale orders: Yes, call 0300-0000000 for wholesale rates

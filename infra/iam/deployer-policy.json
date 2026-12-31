@@ -1,0 +1,39 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AppSettings",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:PutParameter", "ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath",
+        "ssm:DeleteParameter", "ssm:DeleteParameters", "ssm:AddTagsToResource", "ssm:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:ssm:*:123456789012:parameter/ai-caller/*"
+    },
+    {
+      "Sid": "AppSettingsDescribe",
+      "Effect": "Allow",
+      "Action": "ssm:DescribeParameters",
+      "Resource": "*"
+    },
+    {
+      "Sid": "WarmupRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:PutRule", "events:DeleteRule", "events:DescribeRule", "events:EnableRule", "events:DisableRule",
+        "events:PutTargets", "events:RemoveTargets", "events:ListTargetsByRule",
+        "events:TagResource", "events:UntagResource", "events:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:events:*:123456789012:rule/ai-caller-*"
+    },
+    {
+      "Sid": "CostBudget",
+      "Effect": "Allow",
+      "Action": [
+        "budgets:ViewBudget", "budgets:ModifyBudget", "budgets:ListTagsForResource",
+        "budgets:TagResource", "budgets:UntagResource"
+      ],
+      "Resource": "arn:aws:budgets::123456789012:budget/ai-caller-*"
+    }
+  ]
+}

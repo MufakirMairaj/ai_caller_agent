@@ -1,0 +1,162 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Caller - phone order agent",
+    "description": "Twilio voice webhooks for the AI order-taking agent, plus health and live-call endpoints. Orders and call records are stored in orders.xlsx (on AWS: in the S3 data bucket).",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/twilio/voice": {
+      "post": {
+        "tags": [
+          "twilio"
+        ],
+        "summary": "Incoming call (Voice webhook)",
+        "operationId": "voice_twilio_voice_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/twilio/gather": {
+      "post": {
+        "tags": [
+          "twilio"
+        ],
+        "summary": "Caller's speech from <Gather>",
+        "operationId": "gather_twilio_gather_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/twilio/whisper": {
+      "post": {
+        "tags": [
+          "twilio"
+        ],
+        "summary": "Owner answered the transfer: play the briefing",
+        "operationId": "whisper_twilio_whisper_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/twilio/dial-status": {
+      "post": {
+        "tags": [
+          "twilio"
+        ],
+        "summary": "Transfer finished or was not answered",
+        "operationId": "dial_status_twilio_dial_status_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/twilio/status": {
+      "post": {
+        "tags": [
+          "twilio"
+        ],
+        "summary": "Call status callback (hang-up)",
+        "operationId": "call_status_twilio_status_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/twilio/recording": {
+      "post": {
+        "tags": [
+          "twilio"
+        ],
+        "summary": "Recording is ready",
+        "operationId": "recording_twilio_recording_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "info"
+        ],
+        "summary": "Health check",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calls/active": {
+      "get": {
+        "tags": [
+          "info"
+        ],
+        "summary": "Live calls (callers' numbers: needs X-Admin-Token on AWS)",
+        "operationId": "active_calls_calls_active_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

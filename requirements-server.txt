@@ -1,0 +1,29 @@
+# Phone server + agent (Docker image). Local voice mode needs requirements.txt instead.
+openai>=1.50
+anthropic>=2.6.0
+ollama>=0.6.0
+pandas>=2.2
+openpyxl>=3.1
+filelock>=3.13
+rapidfuzz>=3.9
+pydantic-settings>=2.4
+rich>=13.7
+loguru>=0.7
+tzdata>=2024.1             # timezone data on Windows
+# Phone server (Twilio)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+twilio>=9.0
+httpx>=0.27
+# AWS (Lambda + S3 + DynamoDB + SSM)
+boto3>=1.35.60             # S3 conditional writes (If-Match)
+mangum>=0.19               # runs the FastAPI app on Lambda
+# Knowledge base (RAG)
+numpy>=1.26               # knowledge-base vectors (index.npz)
+rank-bm25>=0.2.2
+tiktoken>=0.7
+pypdf>=5.0
+python-docx>=1.1
+fpdf2>=2.7                 # only to generate the sample PDF
+pytest>=8.0

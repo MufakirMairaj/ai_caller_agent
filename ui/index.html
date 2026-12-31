@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Phone</title>
+<style>
+  :root {
+    --bg: #f3f5f8; --panel: #ffffff; --ink: #18212b; --muted: #66727f; --line: #e2e7ee;
+    --brand: #12355b; --green: #14a44d; --green-d: #0f8a40; --red: #dc3545; --red-d: #b52a37;
+    --amber: #f0a400; --sara: #e9f1fb; --you: #12355b; --you-ink: #fff; --chip: #eef2f6;
+    --shadow: 0 10px 30px rgba(18, 33, 51, .08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e141b; --panel: #161f29; --ink: #e6edf3; --muted: #93a1ae; --line: #253140;
+      --brand: #9ecbff; --sara: #1d2a38; --you: #2f6fb5; --you-ink: #fff; --chip: #1f2b38;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px; display: grid;
+          grid-template-columns: 340px 1fr; gap: 20px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+
+  /* phone */
+  .phone { padding: 28px 24px; text-align: center; display: flex; flex-direction: column; align-items: center;
+           gap: 14px; align-self: start; position: sticky; top: 24px; }
+  .avatar { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; font-size: 36px;
+            font-weight: 700; color: #fff; background: linear-gradient(135deg, #1565c0, #00897b); }
+  .store { font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+  h1 { margin: 0; font-size: 22px; }
+  .status { min-height: 22px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .status.live .dot { background: var(--green); animation: pulse 1.2s infinite; }
+  .status.speaking .dot { background: #1565c0; animation: pulse .8s infinite; }
+  .status.thinking .dot { background: var(--amber); animation: pulse .6s infinite; }
+  .status.bad { color: var(--red); } .status.bad .dot { background: var(--red); }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.6); opacity: .45 } }
+  .timer { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-height: 18px; }
+
+  .callbtn { width: 92px; height: 92px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
+             background: var(--green); display: grid; place-items: center; margin-top: 6px;
+             box-shadow: 0 8px 22px rgba(20, 164, 77, .35); transition: transform .08s, background .2s; }
+  .callbtn:hover { background: var(--green-d); } .callbtn:active { transform: scale(.96); }
+  .callbtn.hang { background: var(--red); box-shadow: 0 8px 22px rgba(220, 53, 69, .35); }
+  .callbtn.hang:hover { background: var(--red-d); } .callbtn.hang svg { transform: rotate(135deg); }
+  .callbtn:disabled { background: #9aa5b1; box-shadow: none; cursor: not-allowed; }
+  .callbtn svg { width: 38px; height: 38px; transition: transform .2s; }
+  .btnlabel { font-weight: 600; font-size: 14px; }
+
+  .modes { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 4px; gap: 4px; }
+  .modes button { border: 0; background: transparent; color: var(--ink); padding: 7px 14px; border-radius: 999px;
+                  cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
+  .modes button.on { background: var(--panel); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .modes button:disabled { opacity: .5; cursor: not-allowed; }
+  .hint { font-size: 12.5px; color: var(--muted); max-width: 270px; }
+  .problem { background: rgba(220,53,69,.1); color: var(--red); border-radius: 12px; padding: 10px 12px;
+             font-size: 13px; text-align: left; width: 100%; display: none; }
+  .meta { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; width: 100%;
+          display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; text-align: left; }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  /* right side */
+  .right { display: grid; grid-template-rows: auto 1fr; gap: 20px; min-width: 0; }
+  .details { padding: 18px 20px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  @media (max-width: 600px) { .details { grid-template-columns: 1fr; } }
+  .details h2, .conv h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
+                          color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+  tr.total td { font-weight: 700; border-bottom: 0; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .kv { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 14px; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+  .pill { display: inline-block; background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: 12.5px;
+          font-weight: 600; margin: 0 4px 4px 0; }
+  .pill.ok { background: rgba(20,164,77,.14); color: var(--green); }
+  .pill.warn { background: rgba(240,164,0,.16); color: #b37a00; }
+
+  .conv { padding: 18px 20px; display: flex; flex-direction: column; min-height: 420px; }
+  .msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;
+          max-height: 56vh; }
+  .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.agent { background: var(--sara); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.caller { background: var(--you); color: var(--you-ink); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .who { font-size: 11.5px; font-weight: 700; opacity: .7; margin-bottom: 2px; }
+  .sys { align-self: center; font-size: 12.5px; color: var(--muted); background: var(--chip); border-radius: 999px;
+         padding: 3px 12px; max-width: 92%; text-align: center; }
+  .sys.error { color: var(--red); } .sys.warn { color: #b37a00; }
+  .placeholder { margin: auto; text-align: center; color: var(--muted); max-width: 340px; }
+  .transfer { display: none; margin-top: 12px; border: 1px solid var(--amber); background: rgba(240,164,0,.1);
+              border-radius: 14px; padding: 12px 14px; }
+  .transfer p { margin: 0 0 10px; font-size: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer;
+         color: #fff; background: var(--brand); }
+  .btn.green { background: var(--green); } .btn.red { background: var(--red); }
+  .typebar { display: none; margin-top: 12px; gap: 8px; }
+  .typebar input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line);
+                   background: var(--bg); color: var(--ink); font: inherit; }
+  .typebar input:focus { outline: 2px solid #1565c0; border-color: transparent; }
+  .summary { display: none; margin-top: 12px; border-radius: 14px; padding: 12px 14px; background: var(--chip);
+             font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card phone">
+    <div class="avatar">S</div>
+    <div>
+      <h1>Sara</h1>
+      <div class="store" id="store">AI order line</div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">Starting…</span></div>
+    <div class="timer" id="timer"></div>
+    <button class="callbtn" id="callBtn" aria-label="Call" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>
+    </button>
+    <div class="btnlabel" id="btnLabel">Call</div>
+    <div class="modes" role="group" aria-label="How you talk">
+      <button id="modeVoice" class="on">🎤 Voice</button>
+      <button id="modeText">⌨️ Type</button>
+    </div>
+    <div class="hint" id="hint">Speak into the laptop microphone after Sara greets you. Headphones help.</div>
+    <div class="problem" id="problem"></div>
+    <div class="meta">
+      <span>Brain</span><b id="mLlm">-</b>
+      <span>Knowledge</span><b id="mKb">-</b>
+      <span>Voice</span><b id="mVoice">loading…</b>
+    </div>
+  </section>
+
+  <div class="right">
+    <section class="card details">
+      <div>
+        <h2>Cart</h2>
+        <div id="cart"><div class="empty">Empty</div></div>
+      </div>
+      <div>
+        <h2>Call</h2>
+        <div class="kv">
+          <span>Step</span><span id="step">-</span>
+          <span>Name</span><span id="cName">-</span>
+          <span>Phone</span><span id="cPhone">-</span>
+          <span>Orders</span><span id="orders">-</span>
+          <span>Escalation</span><span id="esc">-</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card conv">
+      <h2>Conversation</h2>
+      <div class="msgs" id="msgs">
+        <div class="placeholder" id="placeholder">Press <b>Call</b> to ring Sara. The conversation, cart and order
+          number appear here, and everything is saved to <b>data/orders.xlsx</b> like a real call.</div>
+      </div>
+      <div class="transfer" id="transfer">
+        <p id="transferText"></p>
+        <div class="row">
+          <button class="btn green" id="ownerYes">Owner answered</button>
+          <button class="btn red" id="ownerNo">No answer</button>
+        </div>
+      </div>
+      <form class="typebar" id="typebar" autocomplete="off">
+        <input id="typeInput" placeholder="Type what the caller says, then Enter" maxlength="500">
+        <button class="btn" type="submit">Send</button>
+      </form>
+      <div class="summary" id="summary"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let mode = "voice", next = 0, callNo = 0, startedAt = 0, timerId = null, last = {};
+const LABELS = { starting: "Starting…", ready: "Ready to call", calling: "Connecting…", listening: "Listening…",
+  thinking: "Sara is thinking…", speaking: "Sara is speaking", ended: "Call ended", error: "Not available" };
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function money(v, cur) { return `${Number(v || 0).toLocaleString()} ${cur || ""}`.trim(); }
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || `Error ${r.status}`);
+  return data;
+}
+
+function setMode(m) {
+  mode = m;
+  $("modeVoice").classList.toggle("on", m === "voice");
+  $("modeText").classList.toggle("on", m === "text");
+  $("hint").textContent = m === "voice"
+    ? "Speak into the laptop microphone after Sara greets you. Headphones help."
+    : "Type what the caller says. Sara's answers appear in the conversation.";
+}
+$("modeVoice").onclick = () => setMode("voice");
+$("modeText").onclick = () => setMode("text");
+
+function showProblem(msg) { $("problem").style.display = msg ? "block" : "none"; $("problem").textContent = msg || ""; }
+
+$("callBtn").onclick = async () => {
+  showProblem("");
+  try {
+    if (last.in_call) { await api("/api/hangup", {}); }
+    else {
+      await api("/api/call", { mode });
+      $("msgs").innerHTML = ""; next = 0; $("summary").style.display = "none";
+    }
+  } catch (e) { showProblem(e.message); }
+};
+
+$("typebar").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("typeInput").value.trim();
+  if (!text) return;
+  $("typeInput").value = "";
+  try { await api("/api/say", { text }); } catch (err) { showProblem(err.message); }
+};
+$("ownerYes").onclick = () => api("/api/transfer", { answered: true }).catch((e) => showProblem(e.message));
+$("ownerNo").onclick = () => api("/api/transfer", { answered: false }).catch((e) => showProblem(e.message));
+
+function addEvent(ev) {
+  const box = $("msgs");
+  const ph = $("placeholder"); if (ph) ph.remove();
+  const el = document.createElement("div");
+  if (ev.kind === "agent" || ev.kind === "caller") {
+    el.className = `msg ${ev.kind}`;
+    el.innerHTML = `<div class="who">${ev.kind === "agent" ? "Sara" : "You"}</div>${esc(ev.text)}`;
+  } else if (ev.kind === "tool") {
+    el.className = "sys"; el.textContent = `🔧 ${ev.text.replace(/_/g, " ")}`;
+  } else {
+    el.className = `sys ${ev.kind === "error" ? "error" : ev.kind === "warn" ? "warn" : ""}`;
+    el.textContent = (ev.kind === "transfer" ? "📞 " : "") + ev.text;
+  }
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.appendChild(el);
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+
+function tick() {
+  if (!startedAt) { $("timer").textContent = ""; return; }
+  const s = Math.floor((Date.now() - startedAt) / 1000);
+  $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function render(st) {
+  last = st;
+  if (st.store) $("store").textContent = `${st.store} · AI order line`;
+  $("mLlm").textContent = st.llm || "-";
+  $("mKb").textContent = st.knowledge_chunks ? `${st.knowledge_chunks} chunks` : "not indexed";
+  $("mVoice").textContent = { loading: "loading…", ready: "ready", unavailable: "unavailable" }[st.voice] || "-";
+
+  const live = !!st.in_call;
+  const bad = st.state === "error";
+  const stEl = $("status");
+  stEl.className = "status" + (bad ? " bad" : live ? (st.state === "speaking" ? " speaking" : st.state === "thinking" ? " thinking" : " live") : "");
+  $("statusText").textContent = LABELS[st.state] || st.state;
+  if (bad) showProblem(st.problem);
+  else if (st.voice === "unavailable" && mode === "voice" && !live) showProblem(`Voice is unavailable (${st.voice_problem}). Use Type.`);
+
+  const btn = $("callBtn");
+  btn.classList.toggle("hang", live);
+  btn.disabled = bad || st.state === "starting" || (!live && mode === "voice" && st.voice !== "ready");
+  btn.setAttribute("aria-label", live ? "Hang up" : "Call");
+  $("btnLabel").textContent = live ? "Hang up" : (mode === "voice" && st.voice === "loading" ? "Loading voice…" : "Call");
+  $("modeVoice").disabled = live; $("modeText").disabled = live;
+
+  if (live && st.call_no !== callNo) { callNo = st.call_no; startedAt = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 500); }
+  if (!live && startedAt) { clearInterval(timerId); startedAt = 0; }
+  if (!live) tick();
+
+  for (const ev of st.events || []) addEvent(ev);
+  next = st.next ?? next;
+
+  const typing = live && st.mode === "text";
+  $("typebar").style.display = typing ? "flex" : "none";
+  if (typing && document.activeElement !== $("typeInput") && !st.transfer) $("typeInput").focus();
+
+  $("transfer").style.display = st.transfer ? "block" : "none";
+  if (st.transfer) $("transferText").innerHTML = `<b>Sara is transferring the call to ${esc(st.transfer.number)}.</b><br>The owner hears: “${esc(st.transfer.briefing)}”`;
+
+  const cur = st.currency;
+  if (st.cart && st.cart.length) {
+    $("cart").innerHTML = `<table>${st.cart.map((l) => `<tr><td>${l.qty} × ${esc(l.name)}${l.options ? ` <span class="pill">${esc(l.options)}</span>` : ""}</td><td class="n">${money(l.total, cur)}</td></tr>`).join("")}<tr class="total"><td>Total (before delivery)</td><td class="n">${money(st.cart_total, cur)}</td></tr></table>`;
+  } else if (!(st.orders && st.orders.length)) {
+    $("cart").innerHTML = `<div class="empty">Empty</div>`;
+  }
+  $("step").textContent = st.step ? st.step.replace(/_/g, " ").toLowerCase() : "-";
+  $("cName").textContent = st.customer?.name || "-";
+  $("cPhone").textContent = st.customer?.phone || "-";
+  $("orders").innerHTML = st.orders?.length ? st.orders.map((o) => `<span class="pill ok">${esc(o)}</span>`).join("") : "-";
+  $("esc").innerHTML = st.escalations?.length ? st.escalations.map((e) => `<span class="pill warn">${esc(e)}</span>`).join("") : "-";
+
+  const sm = st.summary || {};
+  if (!live && sm.end_reason) {
+    $("summary").style.display = "block";
+    $("summary").innerHTML = `<b>Call ended</b> (${esc(sm.end_reason)}).` +
+      (sm.orders?.length ? ` Order saved: <b>${sm.orders.map(esc).join(", ")}</b>.` : " No order placed.") +
+      (sm.cancelled?.length ? ` Cancelled: ${sm.cancelled.map(esc).join(", ")}.` : "") +
+      (sm.escalations?.length ? ` Escalation: ${sm.escalations.map(esc).join(", ")}.` : "") +
+      `<br><span style="color:var(--muted)">Saved in data/orders.xlsx · transcript ${esc(sm.transcript)}</span>`;
+  }
+}
+
+async function poll() {
+  try { render(await api(`/api/state?since=${next}`)); }
+  catch (e) { $("statusText").textContent = "Server not running"; $("status").className = "status bad"; }
+  setTimeout(poll, 400);
+}
+poll();
+</script>
+</body>
+</html>
